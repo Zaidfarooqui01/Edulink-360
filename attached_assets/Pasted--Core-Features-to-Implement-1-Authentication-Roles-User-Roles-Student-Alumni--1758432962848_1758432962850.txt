@@ -1,0 +1,56 @@
+
+### ✅ Core Features to Implement
+
+1. **Authentication & Roles**
+- User Roles: Student, Alumni, College/University, Company, Admin.  
+- Signup/login pages with role selection.  
+- Student signup allowed only if their college exists (mock check).  
+- Email/OTP verification → mock flow only.  
+- Role-based dashboards (separate UIs for Student, Alumni, College, Company, Admin).  
+
+2. **Profile System**
+- Profile picture upload (mock, use placeholder images).  
+- Bio, institution, course.  
+- Achievements graph (quiz scores, hackathons, projects) → use a chart library (Recharts).  
+- Resume upload/download (mock, store in local state).  
+- Badges & ranks (gamification, mock).  
+- Activity timeline (list UI).  
+
+3. **Networking & Communication**
+- Friend request system (send/accept/reject, mock arrays).  
+- Direct chat + group chat (Socket.IO mock).  
+- College groups & inter-college forums (discussion board UI).  
+- Alumni mentoring requests & scheduling (mock calendar view).  
+
+4. **Events**
+- Quiz competitions with leaderboard (mock questions).  
+- Hackathon announcements & registration (mock signup).  
+- Webinar/workshop scheduling with Zoom/Google Meet links (input field only).  
+- Notifications (toast alerts for upcoming events).  
+
+5. **Content Sharing**
+- Blog writing (mock storage).  
+- College updates/news feed.  
+- Like, comment, share functionality (mock arrays).  
+- Best Projects gallery (grid UI with cards).  
+
+6. **Jobs**
+- Companies post internships/jobs (mock post storage).  
+- Students apply (mock application state).  
+- Candidate filtering (mock search/filter).  
+
+### 🎨 UI/UX Requirements
+- Use **Material UI** for styling.  
+- Attractive dashboards with cards, charts, and icons.  
+- Responsive layout for both desktop and mobile.  
+- Navbar with role-based links.  
+- Clean typography and color palette.  
+
+### ⚡ Important Instructions
+- Keep all **database logic modular**. Use `db.js` with arrays/objects to simulate data.  
+- Clearly comment in the code where MongoDB connection and schemas will later replace mock data.  
+- Ensure all routes, controllers, and components are **well-structured and documented**.  
+- Generate enough mock data to make the UI feel interactive.  
+- At the end, provide me with clear **instructions on how to download the project as a zip from Replit and run it locally in VS Code** with MongoDB Compass.  
+
+Now, create this full project.  
