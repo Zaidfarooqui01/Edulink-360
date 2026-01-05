@@ -107,8 +107,8 @@ export class MemStorage implements IStorage {
     // Create sample users
     const sampleUsers = [
       {
-        username: "alex.johnson",
-        email: "alex@stanford.edu",
+        username: "zaid.farooqui",
+        email: "zaid@stanford.edu",
         password: "$hashed_password",
         fullName: "Alex Johnson",
         role: "student" as const,
@@ -173,17 +173,27 @@ export class MemStorage implements IStorage {
   async createUser(insertUser: InsertUser): Promise<User> {
     const id = randomUUID();
     const user: User = { 
-      ...insertUser, 
-      id, 
-      createdAt: new Date(),
-      connections: 0,
-      profileViews: 0,
-      isOnline: false,
+      // spread known insert fields and then ensure all User fields exist
+      id,
+      username: insertUser.username,
+      email: insertUser.email,
+      password: insertUser.password,
+      fullName: insertUser.fullName,
+      role: (insertUser.role || "student") as User["role"],
+      institution: (insertUser.institution ?? null) as User["institution"],
+      title: (insertUser.title ?? null) as User["title"],
+      bio: (insertUser.bio ?? null) as User["bio"],
+      location: (insertUser.location ?? null) as User["location"],
+      profilePicture: insertUser.profilePicture ?? null,
+      coverPhoto: insertUser.coverPhoto ?? null,
       skills: (insertUser.skills || []) as string[],
       achievements: (insertUser.achievements || []) as any[],
-      profilePicture: insertUser.profilePicture || null,
-      coverPhoto: insertUser.coverPhoto || null,
-      lastSeen: null
+      connections: 0,
+      profileViews: 0,
+      ranking: (insertUser.ranking ?? null) as User["ranking"],
+      isOnline: false,
+      lastSeen: null,
+      createdAt: new Date()
     };
     this.users.set(id, user);
     return user;
@@ -275,7 +285,10 @@ export class MemStorage implements IStorage {
     const newMessage: Message = {
       ...message,
       id,
-      type: (message.type || "text") as "text" | "image" | "file",
+      type: (message.type || "text") as Message["type"],
+      // normalize optional recipient/group ids to null when missing
+      recipientId: (message.recipientId ?? null) as Message["recipientId"],
+      groupId: (message.groupId ?? null) as Message["groupId"],
       createdAt: new Date()
     };
     this.messages.set(id, newMessage);
@@ -335,7 +348,9 @@ export class MemStorage implements IStorage {
       ...group,
       id,
       createdAt: new Date(),
-      members: (group.members || []) as string[]
+      members: (group.members || []) as string[],
+      type: (group.type || "study") as Group["type"],
+      description: group.description ?? null
     };
     this.groups.set(id, newGroup);
     return newGroup;
@@ -376,7 +391,10 @@ export class MemStorage implements IStorage {
       id,
       createdAt: new Date(),
       applications: (job.applications || []) as string[],
-      isActive: job.isActive !== undefined ? job.isActive : true
+      isActive: job.isActive !== undefined ? job.isActive : true,
+      type: (job.type || "full-time") as Job["type"],
+      skills: (job.skills || []) as string[],
+      requirements: (job.requirements || []) as string[]
     };
     this.jobs.set(id, newJob);
     return newJob;
@@ -405,7 +423,9 @@ export class MemStorage implements IStorage {
     const newApplication: Application = {
       ...application,
       id,
-      status: (application.status || "pending") as "pending" | "reviewed" | "accepted" | "rejected",
+      status: (application.status || "pending") as Application["status"],
+      resume: application.resume ?? null,
+      coverLetter: application.coverLetter ?? null,
       createdAt: new Date()
     };
     this.applications.set(id, newApplication);
@@ -438,7 +458,11 @@ export class MemStorage implements IStorage {
       id,
       createdAt: new Date(),
       participants: (event.participants || []) as string[],
-      registrationOpen: event.registrationOpen !== undefined ? event.registrationOpen : true
+      registrationOpen: event.registrationOpen !== undefined ? event.registrationOpen : true,
+      type: (event.type || "webinar") as Event["type"],
+      location: event.location ?? null,
+      endDate: event.endDate ?? null,
+      maxParticipants: event.maxParticipants ?? null
     };
     this.events.set(id, newEvent);
     return newEvent;
@@ -482,7 +506,9 @@ export class MemStorage implements IStorage {
       likes: (post.likes || []) as string[],
       comments: (post.comments || []) as any[],
       shares: post.shares || 0,
-      attachments: (post.attachments || []) as string[]
+      attachments: (post.attachments || []) as string[],
+      type: (post.type || "post") as Post["type"],
+      authorId: post.authorId
     };
     this.posts.set(id, newPost);
     return newPost;
@@ -504,4 +530,23 @@ export class MemStorage implements IStorage {
   }
 }
 
-export const storage = new MemStorage();
+// export storage instance; start with MemStorage and swap to MongoStorage asynchronously if configured
+let storage: IStorage = new MemStorage();
+
+if (process.env.MONGODB_URL) {
+  // attempt to load MongoStorage asynchronously and replace the in-memory storage if successful
+  import("./storage-mongo")
+    .then((mod) => {
+      try {
+        storage = new mod.MongoStorage();
+        console.log("using MongoStorage (MONGODB_URL detected)");
+      } catch (err) {
+        console.error("failed to initialize MongoStorage, continuing with MemStorage:", err);
+      }
+    })
+    .catch((err) => {
+      console.error("failed to load MongoStorage module, continuing with MemStorage:", err);
+    });
+}
+
+export { storage };

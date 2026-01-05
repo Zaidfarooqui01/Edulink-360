@@ -69,9 +69,17 @@ export function setupAuth(app: Express) {
       password: await hashPassword(req.body.password),
     });
 
-    req.login(user, (err) => {
+    // Some storage backends (e.g. Mongo) return _id instead of id.
+    // Ensure we have an `id` for passport/session and for the client.
+    const maybeId = (user as any).id ?? (user as any)._id ?? (user as any)._id?.toString?.();
+    const uid = String(maybeId ?? "");
+    const userForSession = { ...user, id: uid } as any;
+
+    req.login(userForSession, (err) => {
       if (err) return next(err);
-      res.status(201).json(user);
+      // never expose password hash to the client
+      const { password, ...safe } = userForSession as any;
+      res.status(201).json(safe);
     });
   });
 
